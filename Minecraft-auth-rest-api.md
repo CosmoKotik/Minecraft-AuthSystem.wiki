@@ -115,3 +115,45 @@ The provided accessToken gets invalidated and generated to a new one.
     }
 }
 ```
+
+# Validate
+It is used for to check if the clientToken is still useable. It can become unusable if you played on another PC with the same account. Usually this method is called without a clientToken. If clientToken is provided, it should match the accessToken on the server. By default, Minecraft Launcher send a clientToken to /validate.
+#### Endpoint
+`/validate`
+#### Payload
+```
+{
+    "accessToken": "valid accessToken",
+    "clientToken": "associated clientToken"
+}
+```
+#### Response
+Returns an empty payload (204 No Content) if successful, an error JSON with status 403 Forbidden otherwise.
+
+# Signout
+Invalidates accessToken using account's username and password. Usually done by the launcher.
+#### Endpoint 
+`/signout`
+Payload
+```
+{
+    "username": "mojang account name",
+    "password": "mojang account password"
+}
+```
+#### Response 
+Returns an empty payload if successful.
+
+# Invalidate
+Invalidates accessToken using a client/access token pair.
+#### Endpoint
+`/invalidate`
+#### Payload
+```
+{
+    "accessToken": "valid accessToken",
+    "clientToken": "client identifier"
+}
+```
+#### Response
+Returns an empty payload if successful.
