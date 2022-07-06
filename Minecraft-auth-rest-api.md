@@ -134,7 +134,7 @@ Returns an empty payload (204 No Content) if successful, an error JSON with stat
 Invalidates accessToken using account's username and password. Usually done by the launcher.
 ####
 `/signout`
-Payload
+#### Payload
 ```
 {
     "username": "mojang account name",
