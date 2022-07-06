@@ -6,7 +6,7 @@
 ### If everything is successful, the server will respond with:
 * Successful status **2XX**
 * An empty payload
-If something wrong happened, the server will respond with:
+### If something wrong happened, the server will respond with:
 * A **4XX** [HTTP status code](http://en.wikipedia.org/wiki/List_of_HTTP_status_codes)
 {
     "error": "Short description of the error",
