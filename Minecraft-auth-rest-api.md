@@ -38,7 +38,7 @@ Authenticate the user with their password.
     "requestUser": true                     // optional; default: false; true adds the user object to the response
 }
 ```
-`ClientToken` should be randomly generated UUID V4 by the client on it's first run, but in our case, the server generates it.
+ClientToken should be randomly generated UUID V4 by the client on it's first run, but in our case, the server generates it. The response is given only if the password is present and correct. Else it returns 404 Not Found.
 #### Response
 ```
 {
@@ -67,6 +67,51 @@ Authenticate the user with their password.
     "selectedProfile": {
         "name": "player username",
         "id": "hexadecimal string" // UUID of the account
+    }
+}
+```
+
+# Refresh
+It refreshes a valid accessToken.
+#### Endpoint
+`/refresh`
+#### Payload
+```
+{
+    "accessToken": "valid accessToken",
+    "clientToken": "client identifier",  // This needs to be identical to the one used
+                                         // to obtain the accessToken in the first place
+    "selectedProfile": {                 // optional; sending it will result in an error
+        "id": "profile identifier",      // hexadecimal
+        "name": "player name"
+    },
+    "requestUser": true                  // optional; default: false; true adds the user object to the response
+}
+```
+The provided accessToken gets invalidated and generated to a new one.
+#### Response
+```
+{
+    "accessToken": "random access token",      // hexadecimal
+    "clientToken": "client identifier",        // identical to the one received
+    "selectedProfile": {
+        "id": "profile identifier",            // hexadecimal
+        "name": "player name"
+    },
+    "user": {                                  // only present if requestUser was true in the request payload
+        "username": "user@email.example",      // email for Mojang accounts or account username for legacy Minecraft accounts
+        "id": "user identifier",               // hexadecimal
+        "properties": [
+            {
+                "name": "preferredLanguage",   // might not be present for all accounts
+                "value": "en"                  // Java locale format (https://docs.oracle.com/javase/8/docs/api/java/util/Locale.html#toString--)
+            },
+            {
+                "name": "twitch_access_token", // only present if a twitch account is associated (see https://account.mojang.com/me/settings)
+                "value": "twitch oauth token"  // OAuth 2.0 Token; alphanumerical; e.g. https://api.twitch.tv/kraken?oauth_token=[...]
+                                               // the Twitch API is documented here: https://github.com/justintv/Twitch-API
+            }
+        ]
     }
 }
 ```
