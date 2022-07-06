@@ -9,4 +9,8 @@
 #### If something wrong happened, the server will respond with:
 * A **4XX** [HTTP status code](http://en.wikipedia.org/wiki/List_of_HTTP_status_codes)
 
+***
+
 # Authenticate
+Authenticate the user with their password.
+#### Endpoint
