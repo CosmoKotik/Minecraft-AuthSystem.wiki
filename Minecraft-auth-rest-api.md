@@ -1,9 +1,9 @@
 # Request Format
-All the request should include:
+### All the request should include:
 * **POST** Requests
 * Header **Content-Type** set to **application/json**
 * Contain a JSON Payload
-If everything is successful, the server will respond with:
+### If everything is successful, the server will respond with:
 * Successful status **2XX**
 * An empty payload
 If something wrong happened, the server will respond with:
