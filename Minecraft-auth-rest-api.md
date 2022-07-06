@@ -161,3 +161,205 @@ Invalidates accessToken using a client/access token pair.
 Returns an empty payload if successful.
 
 # Username to UUID
+####
+`GET https://api.mojang.com/users/profiles/minecraft/<username>`
+This request will return the name and the uuid
+#### Response
+```
+{
+    "name": "_CosmoKotik_",
+    "id": "eb2f758d77224fe6b7e206aacab45ffd"
+}
+```
+* id represents the uuid
+* name is the current name of the uuid, not of the request
+* legacy only appears when true (not migrated to mojang account, in our case it is always true) 
+* demo only appears when the account is unpaid/free
+If there is no player with the given username an HTTP status code 204 (No Content) is sent without any HTTP body.
+
+# Usernames to UUIDs
+####
+`POST https://api.mojang.com/profiles/minecraft`
+This will return player UUID's and more
+#### Payload
+```
+[
+    "foo",
+    "bar",
+    "nonExistingPlayer"
+]
+```
+#### Headers
+```
+Content-Type: application/json
+```
+#### Response
+```
+[
+    {
+        "id": "14f19f5050cb44cd9f0bbe906ad59753",
+        "name": "Bar"
+    },
+    {
+        "id": "9b15dea6606e47a4a241420251703c59",
+        "name": "Foo"
+    }
+]
+```
+* Name has to be case corrected (ex: not foo but Foo, the first letter should be capitalized)
+* legacy only appears when true (profile not migrated to mojang.com, in our case is always true)
+* demo only appears when true (when the account is unpaid/free)
+* BadRequestException is returned when any of the usernames is null or otherwise invalid
+* Name array limit of 10 names per request
+
+#UUID to Profile and Skin/Cape
+####
+`GET https://sessionserver.mojang.com/session/minecraft/profile/<uuid>`
+This will return player's username and additional information about them (e.g. skins)
+
+#### Response
+```
+{
+    "id": "<profile identifier>",
+    "name": "<player name>",
+    "properties": [ 
+        {
+            "name": "textures",
+            "value": "<base64 string>",
+            "signature": "<base64 string; signed data using Yggdrasil's private key>" // Only provided if ?unsigned=false is appended to url
+        }
+    ]
+}
+```
+* "legacy": true will appear in the response if the user has not migrated their minecraft.net account to mojang (in our case is always true)
+The "value" base64 string for the "textures" object decoded:
+```
+{
+    "timestamp": <java time in ms>,
+    "profileId": "<profile uuid>",
+    "profileName": "<player name>",
+    "signatureRequired": true, // Only present if ?unsigned=false is appended to url
+    "textures": {
+        "SKIN": {
+            "url": "<player skin URL>"
+        },
+        "CAPE": {
+            "url": "<player cape URL>"
+        }
+    }
+}
+```
+* If no custom skin has been set, then "SKIN" will be missing. Same thing with "CAPE"
+
+# Profile Information
+####
+`GET https://api.minecraftservices.com/minecraft/profile`
+This API endpoint get information about current account including UUID, username, skins, capes
+
+#### Headers
+`Authorization: Bearer <access token>`
+#### Response
+```
+{
+    "id": "<profile UUID>",
+    "name": "<profile name>",
+    "skins": [
+        {
+            "id": "8c94945e-d0b4-4df8-97d1-d8d397624f93",
+            "state": "ACTIVE",
+            "url": "<URL to the skin image>",
+            "variant": "CLASSIC" // Either SLIM or CLASSIC
+        }
+    ],
+    "capes": []
+}
+```
+
+# Player Certificates
+####
+`POST https://api.minecraftservices.com/player/certificates`
+This API endpoint fetches the Mojang provided key-pair for a player, which are used for cryptographically signing chat messages.
+#### Headers
+`Authorization: Bearer <access token>`
+#### Response
+```
+{
+  "keyPair": {
+    "privateKey": "-----BEGIN RSA PRIVATE KEY-----\n ... \n-----END RSA PRIVATE KEY-----\n",
+    "publicKey": "-----BEGIN RSA PUBLIC KEY-----\n ... \n-----END RSA PUBLIC KEY-----\n"
+  },
+  "publicKeySignature": "[base64 string; signed data]",
+  "expiresAt": "2022-04-30T00:11:32.174783069Z",
+  "refreshedAfter": "2022-04-29T16:11:32.174783069Z"
+}
+```
+
+# Joining a server
+Both server and client need to make a request to `sessionserver.mojang.com` if the server is in online-mode.
+### Client
+The client generates hash in sha1 of the server id. It hashes with a shared secret and server's encoded public key from Encryption Request.
+```
+sha1(Notch) :  4ed1f46bbe04bc756bcb17c0c7ce3e4632f06a48
+sha1(jeb_)  : -7c9d5b0044c130109a5d7b5fb5c317c02b4e28c1
+sha1(simon) :  88e16a1019277b15d58faf0541e11910eb756f6
+```
+The requests are send via HTTP POST to 
+`https://sessionserver.mojang.com/session/minecraft/join`
+#### Payload
+```
+  {
+    "accessToken": "<accessToken>",
+    "selectedProfile": "<player's uuid without dashes>",
+    "serverId": "<serverHash>"
+  }
+```
+The fields <accessToken> and the player's uuid were received by the client during [authentication](https://wiki.vg/Authentication#Authenticate).
+
+If everything goes well, the client will receive a "HTTP/1.1 204 No Content" response.
+
+The server will respond with "HTTP/1.1 403 Forbidden" if the player's Xbox profile has multiplayer disabled, with the following response:
+```
+{
+    "error": "InsufficientPrivilegesException",
+    "path": "/session/minecraft/join"
+}
+```
+### Server
+After decrypting the shared secret in the second Encryption Response, the server generates the login hash as above and sends a HTTP GET to
+`https://sessionserver.mojang.com/session/minecraft/hasJoined?username=username&serverId=hash&ip=ip`
+The username is case insensitive and must match the client's username (which was received in the Login Start packet). Note that this is the in-game nickname of the selected profile, not the Mojang account name (which is never sent to the server). Servers should use the name sent in the "name" field.
+
+The ip field is optional and when present should be the IP address of the connecting player; it is the one that originally initiated the session request. The notchian server includes this only when prevent-proxy-connections is set to true in server.properties.
+
+The response is a JSON object containing the user's UUID and skin blob
+```
+{
+    "id": "<profile identifier>",
+    "name": "<player name>",
+    "properties": [ 
+        {
+            "name": "textures",
+            "value": "<base64 string>",
+            "signature": "<base64 string; signed data using Yggdrasil's private key>"
+        }
+    ]
+}
+```
+The "value" base64 string for the "textures" object decoded:
+```
+{
+    "timestamp": <java time in ms>,
+    "profileId": "<profile uuid>",
+    "profileName": "<player name>",
+    "signatureRequired": true, // Only present if ?unsigned=false is appended to url
+    "textures": {
+        "SKIN": {
+            "url": "<player skin URL>"
+        },
+        "CAPE": {
+            "url": "<player cape URL>"
+        }
+    }
+}
+```
+The "id" and "name" fields are then sent back to the client using a Login Success packet. The profile id in the json response has format "11111111222233334444555555555555" which needs to be changed into format "11111111-2222-3333-4444-555555555555" before sending it back to the client.
