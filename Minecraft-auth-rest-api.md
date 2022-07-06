@@ -38,3 +38,35 @@ Authenticate the user with their password.
     "requestUser": true                     // optional; default: false; true adds the user object to the response
 }
 ```
+`ClientToken` should be randomly generated UUID V4 by the client on it's first run, but in our case, the server generates it.
+#### Response
+```
+{
+    "user": {
+        "username": "user@email.example", // will be account username for legacy accounts
+        "properties": [
+            {
+                "name": "preferredLanguage",
+                "value": "en-us"
+            },
+            {
+                "name": "registrationCountry",
+                "value": "country" // 2L country (e.g. US)
+            }
+        ],
+        "id": "hexadecimal string" // This is the remoteID for the user
+    },
+    "clientToken": "client identifier",
+    "accessToken": "random access token", // hexadecimal or JSON-Web-Token (unconfirmed) [The normal accessToken can be found in the payload of the JWT (second by '.' separated part as Base64 encoded JSON object), in key "yggt"]
+    "availableProfiles": [
+        {
+            "name": "player username",
+            "id": "hexadecimal string" // UUID of the account
+        }
+    ],
+    "selectedProfile": {
+        "name": "player username",
+        "id": "hexadecimal string" // UUID of the account
+    }
+}
+```
