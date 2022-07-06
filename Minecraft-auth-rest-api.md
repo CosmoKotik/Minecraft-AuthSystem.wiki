@@ -21,7 +21,7 @@
 
 # Authenticate
 Authenticate the user with their password.
-#### Endpoint
+#### 
 `/authenticate`
 #### Payload
 ```
@@ -73,7 +73,7 @@ ClientToken should be randomly generated UUID V4 by the client on it's first run
 
 # Refresh
 It refreshes a valid accessToken.
-#### Endpoint
+#### 
 `/refresh`
 #### Payload
 ```
@@ -118,7 +118,7 @@ The provided accessToken gets invalidated and generated to a new one.
 
 # Validate
 It is used for to check if the clientToken is still useable. It can become unusable if you played on another PC with the same account. Usually this method is called without a clientToken. If clientToken is provided, it should match the accessToken on the server. By default, Minecraft Launcher send a clientToken to /validate.
-#### Endpoint
+#### 
 `/validate`
 #### Payload
 ```
