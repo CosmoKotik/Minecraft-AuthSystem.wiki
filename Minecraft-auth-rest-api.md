@@ -1,6 +1,6 @@
 # Request Format
-#### All the request should include:
-* **POST** Requests
+#### All of the requests should include:
+* **POST** Requests or **GET** Requests in some cases
 * Header **Content-Type** set to **application/json**
 * Contain a JSON Payload
 * Also it is based on REST Api
@@ -132,7 +132,6 @@ Returns an empty payload (204 No Content) if successful, an error JSON with stat
 
 # Signout
 Invalidates accessToken using account's username and password. Usually done by the launcher.
-#### Endpoint 
 `/signout`
 Payload
 ```
@@ -146,7 +145,6 @@ Returns an empty payload if successful.
 
 # Invalidate
 Invalidates accessToken using a client/access token pair.
-#### Endpoint
 `/invalidate`
 #### Payload
 ```
@@ -157,3 +155,5 @@ Invalidates accessToken using a client/access token pair.
 ```
 #### Response
 Returns an empty payload if successful.
+
+# Username to UUID
