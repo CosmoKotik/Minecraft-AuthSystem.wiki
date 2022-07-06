@@ -17,7 +17,8 @@ Authenticate the user with their password.
 #### Endpoint
 `/authenticate`
 #### Payload
-`{
+```
+{
     "agent": {                              // defaults to Minecraft
         "name": "Minecraft",                // For Mojang's other game Scrolls, "Scrolls" should be used
         "version": 1                        // This number might be increased
@@ -28,4 +29,5 @@ Authenticate the user with their password.
     "password": "mojang account password",
     "clientToken": "client identifier",     // optional
     "requestUser": true                     // optional; default: false; true adds the user object to the response
-}`
+}
+```
