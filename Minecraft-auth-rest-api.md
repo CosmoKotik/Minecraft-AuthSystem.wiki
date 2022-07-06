@@ -1,5 +1,5 @@
 # Request Format
-#### All the request should include:
+All the request should include:
 * **POST** Requests
 * Header **Content-Type** set to **application/json**
 * Contain a JSON Payload
