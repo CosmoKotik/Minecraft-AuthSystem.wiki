@@ -132,6 +132,7 @@ Returns an empty payload (204 No Content) if successful, an error JSON with stat
 
 # Signout
 Invalidates accessToken using account's username and password. Usually done by the launcher.
+####
 `/signout`
 Payload
 ```
@@ -146,6 +147,7 @@ Returns an empty payload if successful.
 # Invalidate
 Invalidates accessToken using a client/access token pair.
 
+####
 `/invalidate`
 
 #### Payload
