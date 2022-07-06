@@ -145,7 +145,9 @@ Returns an empty payload if successful.
 
 # Invalidate
 Invalidates accessToken using a client/access token pair.
+
 `/invalidate`
+
 #### Payload
 ```
 {
