@@ -17,6 +17,7 @@
 }
 ```
 
+######
 <html>
 <body>
 <!--StartFragment-->
@@ -37,7 +38,7 @@ Unsupported Media Type |   | The server is refusing to service the request beca
 ResourceException |   | Gone (410) - The requested resource is no longer available at the server and no forwarding address is known | Account was migrated to Microsoft account
 GoneException |   | Gone (410) - The requested resource is no longer available at the server and no forwarding address is known | Account was migrated to a Microsoft account
 
-<h2 style="color: rgb(0, 0, 0); background: none rgb(255, 255, 255); font-weight: normal; margin: 1em 0px 0.25em; overflow: hidden; padding: 0px; border-bottom: 1px solid rgb(162, 169, 177); font-size: 1.5em; font-family: &quot;Linux Libertine&quot;, Georgia, Times, serif; line-height: 1.3; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial;"><span class="mw-headline" id="Authenticate">Authenticate</span></h2><!--EndFragment-->
+<!--EndFragment-->
 </body>
 </html>
 
