@@ -237,7 +237,7 @@ Content-Type: application/json
 * BadRequestException is returned when any of the usernames is null or otherwise invalid
 * Name array limit of 10 names per request
 
-#UUID to Profile and Skin/Cape - Both side (Launcher and Authlib)
+# UUID to Profile and Skin/Cape - Both side (Launcher and Authlib)
 ####
 `GET https://sessionserver.mojang.com/session/minecraft/profile/<uuid>`
 This will return player's username and additional information about them (e.g. skins)
