@@ -44,7 +44,7 @@ GoneException |   | Gone (410) - The requested resource is no longer available 
 
 ***
 
-# Authenticate
+# Authenticate - Launcher side
 Authenticate the user with their password.
 #### 
 `/authenticate`
@@ -96,7 +96,7 @@ ClientToken should be randomly generated UUID V4 by the client on it's first run
 }
 ```
 
-# Refresh
+# Refresh - Launcher side
 It refreshes a valid accessToken.
 #### 
 `/refresh`
@@ -141,7 +141,7 @@ The provided accessToken gets invalidated and generated to a new one.
 }
 ```
 
-# Validate
+# Validate - Launcher side
 It is used for to check if the clientToken is still useable. It can become unusable if you played on another PC with the same account. Usually this method is called without a clientToken. If clientToken is provided, it should match the accessToken on the server. By default, Minecraft Launcher send a clientToken to /validate.
 #### 
 `/validate`
@@ -155,7 +155,7 @@ It is used for to check if the clientToken is still useable. It can become unusa
 #### Response
 Returns an empty payload (204 No Content) if successful, an error JSON with status 403 Forbidden otherwise.
 
-# Signout
+# Signout - Launcher side
 Invalidates accessToken using account's username and password. Usually done by the launcher.
 ####
 `/signout`
@@ -169,7 +169,7 @@ Invalidates accessToken using account's username and password. Usually done by t
 #### Response 
 Returns an empty payload if successful.
 
-# Invalidate
+# Invalidate - Launcher side
 Invalidates accessToken using a client/access token pair.
 
 ####
@@ -185,7 +185,7 @@ Invalidates accessToken using a client/access token pair.
 #### Response
 Returns an empty payload if successful.
 
-# Username to UUID
+# Username to UUID - Authlib side
 ####
 `GET https://api.mojang.com/users/profiles/minecraft/<username>`
 This request will return the name and the uuid
@@ -202,7 +202,7 @@ This request will return the name and the uuid
 * demo only appears when the account is unpaid/free
 If there is no player with the given username an HTTP status code 204 (No Content) is sent without any HTTP body.
 
-# Usernames to UUIDs
+# Usernames to UUIDs - Authlib side
 ####
 `POST https://api.mojang.com/profiles/minecraft`
 This will return player UUID's and more
@@ -237,7 +237,7 @@ Content-Type: application/json
 * BadRequestException is returned when any of the usernames is null or otherwise invalid
 * Name array limit of 10 names per request
 
-#UUID to Profile and Skin/Cape
+#UUID to Profile and Skin/Cape - Both side (Launcher and Authlib)
 ####
 `GET https://sessionserver.mojang.com/session/minecraft/profile/<uuid>`
 This will return player's username and additional information about them (e.g. skins)
@@ -276,7 +276,7 @@ The "value" base64 string for the "textures" object decoded:
 ```
 * If no custom skin has been set, then "SKIN" will be missing. Same thing with "CAPE"
 
-# Profile Information
+# Profile Information - Both side(Launcher and Authlib)
 ####
 `GET https://api.minecraftservices.com/minecraft/profile`
 This API endpoint get information about current account including UUID, username, skins, capes
@@ -300,7 +300,7 @@ This API endpoint get information about current account including UUID, username
 }
 ```
 
-# Player Certificates
+# Player Certificates - Authlib side
 ####
 `POST https://api.minecraftservices.com/player/certificates`
 This API endpoint fetches the Mojang provided key-pair for a player, which are used for cryptographically signing chat messages.
@@ -319,7 +319,7 @@ This API endpoint fetches the Mojang provided key-pair for a player, which are u
 }
 ```
 
-# Joining a server
+# Joining a server - Authlib side
 Both server and client need to make a request to `sessionserver.mojang.com` if the server is in online-mode.
 ### Client
 The client generates hash in sha1 of the server id. It hashes with a shared secret and server's encoded public key from Encryption Request.
@@ -349,7 +349,7 @@ The server will respond with "HTTP/1.1 403 Forbidden" if the player's Xbox profi
     "path": "/session/minecraft/join"
 }
 ```
-### Server
+### Server - Authlib side
 After decrypting the shared secret in the second Encryption Response, the server generates the login hash as above and sends a HTTP GET to
 `https://sessionserver.mojang.com/session/minecraft/hasJoined?username=username&serverId=hash&ip=ip`
 The username is case insensitive and must match the client's username (which was received in the Login Start packet). Note that this is the in-game nickname of the selected profile, not the Mojang account name (which is never sent to the server). Servers should use the name sent in the "name" field.
